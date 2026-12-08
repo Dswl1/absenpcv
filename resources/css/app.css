@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :focus-visible {
+        outline: 2px solid theme('colors.blue.600');
+        outline-offset: 2px;
+    }
+
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    a[href],
+    label[for],
+    select:not(:disabled),
+    summary {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled {
+        cursor: not-allowed;
+    }
+}
+
+.swal2-popup {
+    font-family: inherit;
+    border-radius: 0.5rem;
+}
+
+.swal2-title {
+    font-size: 1rem;
+}
+
+.swal2-html-container {
+    font-size: 0.8125rem;
+}
+
+.swal2-actions {
+    gap: 0.5rem;
+}
+
+.qr-code svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.dt-container {
+    --dt-header_padding: 0.625rem 1rem;
+    --dt-body_padding: 0.5rem 1rem;
+    --dt-header_border: 1px solid #e2e8f0;
+    --dt-body_border: 1px solid #f1f5f9;
+    --dt-input_border: 1px solid #cbd5e1;
+    --dt-input_border-radius: 0.375rem;
+    --dt-input_padding: 0.375rem 0.625rem;
+    --dt-paging-button_padding: 0.25rem 0.625rem;
+    --dt-paging-button_border-radius: 0.375rem;
+    --dt-paging-button_background-hover: #f8fafc;
+    --dt-paging-button_background-current: #eff6ff;
+    --dt-paging-button_border-current: 1px solid #bfdbfe;
+    --dt-paging-button_color-current: #1d4ed8;
+    font-size: 0.75rem;
+    color: #334155;
+}
+
+@media (max-width: 639px) {
+    .dt-container {
+        --dt-header_padding: 0.5rem;
+        --dt-body_padding: 0.5rem;
+    }
+}
+
+.dt-container .dt-layout-row {
+    margin: 0;
+}
+
+.dt-container .dt-layout-row:not(.dt-layout-table) {
+    padding: 0.75rem 1rem;
+}
+
+.dt-container .dt-search input,
+.dt-container .dt-length select {
+    font-size: 0.75rem;
+    color: #334155;
+}
+
+.dt-container .dt-search input:focus,
+.dt-container .dt-length select:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+}
+
+.dt-container table.dataTable {
+    font-size: 0.75rem;
+}
+
+.dt-container table.dataTable > thead > tr > th {
+    color: #475569;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.dt-container table.dataTable > tbody > tr > td {
+    color: #334155;
+}
+
+.dt-container .dt-info,
+.dt-container .dt-paging {
+    color: #475569;
+}
