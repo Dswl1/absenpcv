@@ -8,8 +8,8 @@
     };
     $deskripsi = match ($jenis) {
         'divisi' => 'Daftar divisi komunitas beserta jumlah anggotanya.',
-        'kegiatan' => 'Daftar jadwal kegiatan beserta waktu absensinya.',
-        default => 'Filter data master anggota, lalu cetak sebagai dokumen PDF.',
+        'kegiatan' => 'Filter jadwal kegiatan berdasarkan tanggal, lalu cetak sebagai PDF.',
+        default => 'Filter data master anggota berdasarkan divisi, status, dan tanggal daftar.',
     };
     $jumlah = match ($jenis) {
         'divisi' => $daftarDivisi->count(),
@@ -20,6 +20,17 @@
         'divisi' => 'divisi',
         'kegiatan' => 'kegiatan',
         default => 'anggota',
+    };
+    $labelTanggal = match (true) {
+        $tanggalAwal && $tanggalAkhir => $tanggalAwal->locale('id')->translatedFormat('d M Y') . ' - ' . $tanggalAkhir->locale('id')->translatedFormat('d M Y'),
+        (bool) $tanggalAwal => 'Mulai ' . $tanggalAwal->locale('id')->translatedFormat('d M Y'),
+        (bool) $tanggalAkhir => 'Sampai ' . $tanggalAkhir->locale('id')->translatedFormat('d M Y'),
+        default => 'Semua Tanggal',
+    };
+    $filterAktif = match ($jenis) {
+        'anggota' => (bool) ($divisi || $status !== '' || $tanggalAwal || $tanggalAkhir),
+        'kegiatan' => (bool) ($tanggalAwal || $tanggalAkhir),
+        default => false,
     };
 @endphp
 
@@ -43,6 +54,20 @@
                         <option value="kegiatan" @selected($jenis === 'kegiatan')>Kegiatan</option>
                     </select>
                 </div>
+
+                @if ($jenis !== 'divisi')
+                    <div class="sm:w-44">
+                        <label for="tanggal_awal" class="mb-1 block text-xs font-medium text-slate-600">Tanggal Awal</label>
+                        <input id="tanggal_awal" name="tanggal_awal" type="date" value="{{ $tanggalAwal?->format('Y-m-d') }}"
+                            class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+
+                    <div class="sm:w-44">
+                        <label for="tanggal_akhir" class="mb-1 block text-xs font-medium text-slate-600">Tanggal Akhir</label>
+                        <input id="tanggal_akhir" name="tanggal_akhir" type="date" value="{{ $tanggalAkhir?->format('Y-m-d') }}"
+                            class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+                @endif
 
                 @if ($jenis === 'anggota')
                     <div class="min-w-0 flex-1 sm:min-w-[12rem]">
@@ -79,8 +104,8 @@
                         Cetak PDF
                     </button>
 
-                    @if ($jenis === 'anggota' && ($divisi || $status !== ''))
-                        <a href="{{ route('laporan.index') }}"
+                    @if ($filterAktif)
+                        <a href="{{ route('laporan.index', ['jenis' => $jenis]) }}"
                             class="inline-flex min-h-[38px] items-center rounded-md px-2 text-xs font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-700">
                             Reset
                         </a>
@@ -98,10 +123,12 @@
                             Divisi: {{ $divisi?->nama_divisi ?? 'Semua Divisi' }}
                             <span class="px-1 text-slate-300">|</span>
                             Status: {{ $status === '' ? 'Semua Status' : ucfirst($status) }}
+                            <span class="px-1 text-slate-300">|</span>
+                            Tanggal Daftar: {{ $labelTanggal }}
                         @elseif ($jenis === 'divisi')
                             Seluruh data divisi beserta jumlah anggotanya.
                         @else
-                            Seluruh jadwal kegiatan dan waktu absensi.
+                            Tanggal Kegiatan: {{ $labelTanggal }}
                         @endif
                     </p>
                 </div>
@@ -124,6 +151,7 @@
                                 <th scope="col" class="whitespace-nowrap px-3 py-2.5">Divisi</th>
                                 <th scope="col" class="whitespace-nowrap px-3 py-2.5 text-center">L/P</th>
                                 <th scope="col" class="hidden whitespace-nowrap px-3 py-2.5 md:table-cell">No. WA</th>
+                                <th scope="col" class="hidden whitespace-nowrap px-3 py-2.5 sm:table-cell">Tanggal Daftar</th>
                                 <th scope="col" class="whitespace-nowrap px-3 py-2.5">Status</th>
                             </tr>
                         </thead>
@@ -140,6 +168,9 @@
                                     <td class="px-3 py-2 text-center text-slate-600">{{ $anggota->jenis_kelamin }}</td>
                                     <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 md:table-cell">
                                         {{ $anggota->no_wa }}</td>
+                                    <td class="hidden whitespace-nowrap px-3 py-2 text-slate-600 sm:table-cell">
+                                        {{ $anggota->created_at->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') }}
+                                    </td>
                                     <td class="whitespace-nowrap px-3 py-2">
                                         <span
                                             class="inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium {{ $anggota->status === 'aktif' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700' }}">
@@ -149,15 +180,15 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-4 py-10 text-center">
+                                    <td colspan="8" class="px-4 py-10 text-center">
                                         <p class="text-sm font-medium text-slate-700">
-                                            {{ $divisi || $status !== '' ? 'Tidak ada anggota yang cocok' : 'Belum ada anggota' }}
+                                            {{ $filterAktif ? 'Tidak ada anggota yang cocok' : 'Belum ada anggota' }}
                                         </p>
                                         <p class="mt-1 text-xs text-slate-500">
-                                            {{ $divisi || $status !== '' ? 'Ubah atau reset filter untuk melihat data lainnya.' : 'Data akan tampil di sini setelah anggota pertama ditambahkan.' }}
+                                            {{ $filterAktif ? 'Ubah atau reset filter untuk melihat data lainnya.' : 'Data akan tampil di sini setelah anggota pertama ditambahkan.' }}
                                         </p>
-                                        @if ($divisi || $status !== '')
-                                            <a href="{{ route('laporan.index') }}"
+                                        @if ($filterAktif)
+                                            <a href="{{ route('laporan.index', ['jenis' => 'anggota']) }}"
                                                 class="mt-3 inline-flex min-h-[38px] items-center rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
                                                 Reset Filter
                                             </a>
@@ -248,9 +279,18 @@
                             @empty
                                 <tr>
                                     <td colspan="9" class="px-4 py-10 text-center">
-                                        <p class="text-sm font-medium text-slate-700">Belum ada jadwal kegiatan</p>
-                                        <p class="mt-1 text-xs text-slate-500">Data akan tampil setelah jadwal kegiatan
-                                            ditambahkan.</p>
+                                        <p class="text-sm font-medium text-slate-700">
+                                            {{ $filterAktif ? 'Tidak ada kegiatan yang cocok' : 'Belum ada jadwal kegiatan' }}
+                                        </p>
+                                        <p class="mt-1 text-xs text-slate-500">
+                                            {{ $filterAktif ? 'Ubah atau reset filter untuk melihat data lainnya.' : 'Data akan tampil setelah jadwal kegiatan ditambahkan.' }}
+                                        </p>
+                                        @if ($filterAktif)
+                                            <a href="{{ route('laporan.index', ['jenis' => 'kegiatan']) }}"
+                                                class="mt-3 inline-flex min-h-[38px] items-center rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
+                                                Reset Filter
+                                            </a>
+                                        @endif
                                     </td>
                                 </tr>
                             @endforelse

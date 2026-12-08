@@ -3,10 +3,18 @@
     $anggotas = $anggotas ?? collect();
     $daftarDivisi = $daftarDivisi ?? collect();
     $kegiatans = $kegiatans ?? collect();
+    $tanggalAwal = $tanggalAwal ?? null;
+    $tanggalAkhir = $tanggalAkhir ?? null;
     $judul = match ($jenis) {
         'divisi' => 'Laporan Data Divisi',
         'kegiatan' => 'Laporan Data Jadwal Kegiatan',
         default => 'Laporan Data Master Anggota',
+    };
+    $labelTanggal = match (true) {
+        $tanggalAwal && $tanggalAkhir => $tanggalAwal->locale('id')->translatedFormat('d M Y') . ' - ' . $tanggalAkhir->locale('id')->translatedFormat('d M Y'),
+        (bool) $tanggalAwal => 'Mulai ' . $tanggalAwal->locale('id')->translatedFormat('d M Y'),
+        (bool) $tanggalAkhir => 'Sampai ' . $tanggalAkhir->locale('id')->translatedFormat('d M Y'),
+        default => 'Semua Tanggal',
     };
 @endphp
 <!DOCTYPE html>
@@ -240,19 +248,24 @@
             Divisi: <strong>{{ $divisi?->nama_divisi ?? 'Semua Divisi' }}</strong>
             &nbsp;|&nbsp;
             Status: <strong>{{ $status === '' ? 'Semua Status' : ucfirst($status) }}</strong>
+            &nbsp;|&nbsp;
+            Tanggal Daftar: <strong>{{ $labelTanggal }}</strong>
         </p>
+    @elseif ($jenis === 'kegiatan')
+        <p class="filter">Tanggal Kegiatan: <strong>{{ $labelTanggal }}</strong></p>
     @endif
 
     @if ($jenis === 'anggota')
         <table class="data">
             <colgroup>
-                <col style="width: 6%;">
-                <col style="width: 16%;">
-                <col style="width: 26%;">
+                <col style="width: 5%;">
                 <col style="width: 15%;">
-                <col style="width: 6%;">
-                <col style="width: 16%;">
-                <col style="width: 15%;">
+                <col style="width: 24%;">
+                <col style="width: 14%;">
+                <col style="width: 5%;">
+                <col style="width: 14%;">
+                <col style="width: 12%;">
+                <col style="width: 11%;">
             </colgroup>
             <thead>
                 <tr>
@@ -262,6 +275,7 @@
                     <th>Divisi</th>
                     <th class="center">L/P</th>
                     <th>No. WA</th>
+                    <th>Tanggal Daftar</th>
                     <th>Status</th>
                 </tr>
             </thead>
@@ -274,11 +288,12 @@
                         <td>{{ $anggota->divisi->nama_divisi }}</td>
                         <td class="center">{{ $anggota->jenis_kelamin }}</td>
                         <td class="nowrap">{{ $anggota->no_wa }}</td>
+                        <td class="nowrap">{{ $anggota->created_at->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') }}</td>
                         <td class="{{ $anggota->status === 'aktif' ? 'status-aktif' : 'status-nonaktif' }}">{{ ucfirst($anggota->status) }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="empty">Tidak ada data anggota sesuai filter.</td>
+                        <td colspan="8" class="empty">Tidak ada data anggota sesuai filter.</td>
                     </tr>
                 @endforelse
             </tbody>

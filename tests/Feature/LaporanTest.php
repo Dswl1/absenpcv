@@ -6,6 +6,7 @@ use App\Models\Anggota;
 use App\Models\Divisi;
 use App\Models\Kegiatan;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -74,6 +75,8 @@ class LaporanTest extends TestCase
             ->assertSee('Laporan Anggota')
             ->assertSee('Semua Divisi')
             ->assertSee('Semua Status')
+            ->assertSee('Tanggal Awal')
+            ->assertSee('Tanggal Akhir')
             ->assertSee('Cetak PDF')
             ->assertSee('Budi Santoso')
             ->assertSee('Siti Aminah')
@@ -99,10 +102,37 @@ class LaporanTest extends TestCase
             ->assertViewHas('anggotas', fn ($anggotas) => $anggotas->count() === 2);
     }
 
+    public function test_index_filters_members_by_registration_date(): void
+    {
+        $this->budi->forceFill(['created_at' => Carbon::parse('2026-12-01 10:00:00', 'Asia/Jakarta')->utc()])->save();
+        $this->siti->forceFill(['created_at' => Carbon::parse('2026-12-05 10:00:00', 'Asia/Jakarta')->utc()])->save();
+        $this->rina->forceFill(['created_at' => Carbon::parse('2026-12-10 10:00:00', 'Asia/Jakarta')->utc()])->save();
+
+        $this->actingAsAdmin()
+            ->get(route('laporan.index', [
+                'tanggal_awal' => '2026-12-04',
+                'tanggal_akhir' => '2026-12-08',
+            ]))
+            ->assertOk()
+            ->assertSee('Siti Aminah')
+            ->assertDontSee('Budi Santoso')
+            ->assertDontSee('Rina Wijaya')
+            ->assertSee('1 anggota')
+            ->assertSee('04 Des 2026 - 08 Des 2026')
+            ->assertViewHas('anggotas', fn ($anggotas) => $anggotas->count() === 1 && $anggotas->first()->is($this->siti));
+
+        $this->actingAsAdmin()
+            ->get(route('laporan.index', [
+                'tanggal_awal' => '2026-12-08',
+                'tanggal_akhir' => '2026-12-04',
+            ]))
+            ->assertViewHas('anggotas', fn ($anggotas) => $anggotas->count() === 1 && $anggotas->first()->is($this->siti));
+    }
+
     public function test_invalid_filters_fall_back_to_all_members(): void
     {
         $this->actingAsAdmin()
-            ->get(route('laporan.index', ['divisi' => 999999, 'status' => 'tidak-valid']))
+            ->get(route('laporan.index', ['divisi' => 999999, 'status' => 'tidak-valid', 'tanggal_awal' => 'bukan-tanggal']))
             ->assertOk()
             ->assertSee('Budi Santoso')
             ->assertSee('Siti Aminah')
@@ -140,6 +170,25 @@ class LaporanTest extends TestCase
             ->assertViewHas('kegiatans', fn ($kegiatans) => $kegiatans->count() === 1);
     }
 
+    public function test_index_filters_kegiatan_by_date_range(): void
+    {
+        $awal = $this->buatKegiatan(['nama_kegiatan' => 'Workshop Awal', 'tanggal' => '2026-12-10']);
+        $akhir = $this->buatKegiatan(['nama_kegiatan' => 'Workshop Akhir', 'tanggal' => '2026-12-20']);
+
+        $this->actingAsAdmin()
+            ->get(route('laporan.index', [
+                'jenis' => 'kegiatan',
+                'tanggal_awal' => '2026-12-15',
+                'tanggal_akhir' => '2026-12-31',
+            ]))
+            ->assertOk()
+            ->assertSee('Workshop Akhir')
+            ->assertDontSee('Workshop Awal')
+            ->assertSee('1 kegiatan')
+            ->assertSee('15 Des 2026 - 31 Des 2026')
+            ->assertViewHas('kegiatans', fn ($kegiatans) => $kegiatans->count() === 1 && $kegiatans->first()->is($akhir));
+    }
+
     public function test_invalid_report_type_falls_back_to_members(): void
     {
         $this->actingAsAdmin()
@@ -156,6 +205,8 @@ class LaporanTest extends TestCase
             'anggotas' => collect([$this->budi]),
             'divisi' => $this->fotografi,
             'status' => 'aktif',
+            'tanggalAwal' => Carbon::parse('2026-12-01', 'Asia/Jakarta'),
+            'tanggalAkhir' => Carbon::parse('2026-12-08', 'Asia/Jakarta'),
             'tanggalCetak' => now('Asia/Jakarta'),
         ])->render();
 
@@ -163,6 +214,8 @@ class LaporanTest extends TestCase
         $this->assertStringContainsString('Laporan Data Master Anggota', $html);
         $this->assertStringContainsString('Dicetak:', $html);
         $this->assertStringContainsString('Nomor Anggota', $html);
+        $this->assertStringContainsString('Tanggal Daftar', $html);
+        $this->assertStringContainsString('01 Des 2026 - 08 Des 2026', $html);
         $this->assertStringContainsString('Budi Santoso', $html);
         $this->assertStringContainsString('Fotografi', $html);
         $this->assertStringContainsString('Pengurus PCV', $html);
