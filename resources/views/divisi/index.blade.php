@@ -39,8 +39,8 @@
                                 <tr class="transition-colors hover:bg-blue-50/40">
                                     <td class="px-4 py-2 font-medium text-slate-700">{{ $divisi->nama_divisi }}</td>
                                     <td class="whitespace-nowrap px-4 py-2 text-center">
-                                        <span class="inline-flex min-w-[1.5rem] items-center justify-center rounded-md border px-1.5 py-0.5 text-[11px] font-medium tabular-nums {{ $divisi->anggotas_count > 0 ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 bg-slate-50 text-slate-500' }}">
-                                            {{ $divisi->anggotas_count }}
+                                        <span class="inline-flex min-w-[1.5rem] items-center justify-center rounded-md border px-1.5 py-0.5 text-[11px] font-medium tabular-nums {{ $divisi->users_count > 0 ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 bg-slate-50 text-slate-500' }}">
+                                            {{ $divisi->users_count }}
                                         </span>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-2">
@@ -49,7 +49,7 @@
                                                 Edit
                                             </a>
 
-                                            <form method="POST" action="{{ route('divisi.destroy', $divisi) }}" data-confirm-delete data-name="{{ $divisi->nama_divisi }}" data-members="{{ $divisi->anggotas_count }}">
+                                            <form method="POST" action="{{ route('divisi.destroy', $divisi) }}" data-confirm-delete data-name="{{ $divisi->nama_divisi }}" data-members="{{ $divisi->users_count }}">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="inline-flex min-h-[36px] items-center rounded-md px-2 text-xs font-medium text-rose-600 transition hover:bg-rose-50">

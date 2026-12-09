@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Anggota;
+use App\Models\User;
 use App\Models\Divisi;
 use App\Models\Kegiatan;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -47,7 +47,7 @@ class LaporanController extends Controller
             'tanggalAkhir' => $tanggalAkhir,
             'anggotas' => $jenis === 'anggota' ? $this->query($divisi, $status, $tanggalAwal, $tanggalAkhir)->get() : collect(),
             'daftarDivisi' => $jenis === 'divisi'
-                ? Divisi::withCount('anggotas')->orderBy('nama_divisi')->get()
+                ? Divisi::withCount('users')->orderBy('nama_divisi')->get()
                 : collect(),
             'kegiatans' => $jenis === 'kegiatan'
                 ? Kegiatan::query()
@@ -96,13 +96,14 @@ class LaporanController extends Controller
 
     private function query(?Divisi $divisi, string $status, ?Carbon $tanggalAwal, ?Carbon $tanggalAkhir): Builder
     {
-        return Anggota::query()
+        return User::query()
+            ->whereNotNull('nomor_anggota')
             ->with('divisi')
             ->when($divisi, fn (Builder $query) => $query->whereBelongsTo($divisi))
             ->when($status !== '', fn (Builder $query) => $query->where('status', $status))
             ->when($tanggalAwal, fn (Builder $query) => $query->where('created_at', '>=', $tanggalAwal->copy()->utc()))
             ->when($tanggalAkhir, fn (Builder $query) => $query->where('created_at', '<', $tanggalAkhir->copy()->addDay()->utc()))
             ->orderBy('divisi_id')
-            ->orderBy('nama_lengkap');
+            ->orderBy('name');
     }
 }

@@ -96,6 +96,32 @@ document.addEventListener('submit', async (event) => {
     }
 });
 
+document.addEventListener('submit', async (event) => {
+    const form = event.target.closest('form[data-confirm-toggle]');
+
+    if (!form) return;
+
+    event.preventDefault();
+
+    const result = await Swal.fire({
+        title: form.dataset.confirmTitle,
+        text: form.dataset.confirmText,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: form.dataset.confirmButton || 'Lanjutkan',
+        cancelButtonText: 'Batal',
+        buttonsStyling: false,
+        customClass: {
+            confirmButton: 'rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700',
+            cancelButton: 'rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50',
+        },
+    });
+
+    if (result.isConfirmed) {
+        form.submit();
+    }
+});
+
 const flashSuccess = document.querySelector('[data-flash-success]');
 const flashError = document.querySelector('[data-flash-error]');
 

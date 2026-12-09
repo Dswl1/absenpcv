@@ -216,8 +216,8 @@
                                     <td class="px-3 py-2 font-medium text-slate-700">{{ $item->nama_divisi }}</td>
                                     <td class="whitespace-nowrap px-3 py-2 text-center">
                                         <span
-                                            class="inline-flex min-w-[1.5rem] items-center justify-center rounded-md border px-1.5 py-0.5 text-[11px] font-medium tabular-nums {{ $item->anggotas_count > 0 ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 bg-slate-50 text-slate-500' }}">
-                                            {{ $item->anggotas_count }}
+                                            class="inline-flex min-w-[1.5rem] items-center justify-center rounded-md border px-1.5 py-0.5 text-[11px] font-medium tabular-nums {{ $item->users_count > 0 ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 bg-slate-50 text-slate-500' }}">
+                                            {{ $item->users_count }}
                                         </span>
                                     </td>
                                 </tr>

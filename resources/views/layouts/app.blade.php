@@ -8,7 +8,7 @@
     <title>@yield('title', 'Dashboard')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full bg-slate-50 text-slate-800 antialiased">
+<body class="min-h-full bg-slate-50  antialiased">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-blue-600 focus:px-3 focus:py-2 focus:text-xs focus:font-medium focus:text-white">Lewati ke konten</a>
 
     <div class="min-h-screen lg:flex">
@@ -19,19 +19,17 @@
             <header class="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6">
                 <div class="flex min-w-0 items-center gap-1">
                     <button type="button" data-sidebar-open aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false" class="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 lg:hidden">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
-                        </svg>
+                        <i class="fa-solid fa-bars text-base" aria-hidden="true"></i>
                     </button>
                     <p class="truncate text-sm font-semibold text-slate-700">@yield('title', 'Dashboard')</p>
                 </div>
 
                 <div class="flex shrink-0 items-center gap-2">
                     <span class="hidden max-w-[12rem] truncate text-xs text-slate-500 sm:block">{{ auth()->user()->name }}</span>
-                    <form id="logout-form" method="POST" action="{{ route('logout') }}" class="hidden">
+                    <form id="logout-form" method="POST" action="{{ route('logout') }}" class="hidden ">
                         @csrf
                     </form>
-                    <button type="submit" form="logout-form" data-logout class="inline-flex min-h-[44px] items-center rounded-md px-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">Logout</button>
+                    <button type="submit" form="logout-form" data-logout class="inline-flex min-h-[44px] items-center gap-2 rounded-md px-2.5 text-xs font-medium text-red-600 transition hover:bg-slate-100 hover:text-red-900"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>Logout</button>
                 </div>
             </header>
 
@@ -45,8 +43,8 @@
         <span data-flash-success="{{ session('success') }}" hidden></span>
     @endif
 
-    @if (session('error'))
-        <span data-flash-error="{{ session('error') }}" hidden></span>
+    @if (session('error') || $errors->any())
+        <span data-flash-error="{{ session('error') ?? $errors->first() }}" hidden></span>
     @endif
 </body>
 </html>

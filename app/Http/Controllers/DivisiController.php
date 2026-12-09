@@ -13,7 +13,7 @@ class DivisiController extends Controller
     public function index(): View
     {
         return view('divisi.index', [
-            'divisis' => Divisi::withCount('anggotas')->orderBy('nama_divisi')->get(),
+            'divisis' => Divisi::withCount('users')->orderBy('nama_divisi')->get(),
         ]);
     }
 

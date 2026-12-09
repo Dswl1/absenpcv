@@ -45,22 +45,58 @@
         </div> --}}
 
     <div>
-        <label for="nama_lengkap" class="mb-1 block text-xs font-medium text-slate-600">Nama Lengkap</label>
+        <label for="name" class="mb-1 block text-xs font-medium text-slate-600">Nama Lengkap</label>
         <input
-            id="nama_lengkap"
-            name="nama_lengkap"
+            id="name"
+            name="name"
             type="text"
-            value="{{ old('nama_lengkap', $anggota->nama_lengkap ?? '') }}"
+            value="{{ old('name', $anggota->name ?? '') }}"
             maxlength="255"
-            autocomplete="off"
+            autocomplete="name"
             required
-            class="w-full rounded-md border bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 {{ $errors->has('nama_lengkap') ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500' : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500' }}"
-            @error('nama_lengkap') aria-invalid="true" aria-describedby="nama_lengkap-error" @enderror
+            class="w-full rounded-md border bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 {{ $errors->has('name') ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500' : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500' }}"
+            @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
         >
-        @error('nama_lengkap')
-            <p id="nama_lengkap-error" class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+        @error('name')
+            <p id="name-error" class="mt-1 text-xs text-rose-600">{{ $message }}</p>
         @enderror
     </div>
+
+    @if (! $anggota)
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <label for="email" class="mb-1 block text-xs font-medium text-slate-600">Email Login</label>
+                <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="255" autocomplete="email" required class="w-full rounded-md border bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 {{ $errors->has('email') ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500' : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500' }}">
+                @error('email')
+                    <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+            <div>
+                <label for="role" class="mb-1 block text-xs font-medium text-slate-600">Hak Akses</label>
+                <select id="role" name="role" required class="w-full rounded-md border bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-1 {{ $errors->has('role') ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500' : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500' }}">
+                    <option value="anggota" @selected(old('role', 'anggota') === 'anggota')>Anggota</option>
+                    <option value="admin" @selected(old('role') === 'admin')>Admin</option>
+                </select>
+                @error('role')
+                    <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <label for="password" class="mb-1 block text-xs font-medium text-slate-600">Password</label>
+                <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                @error('password')
+                    <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+            <div>
+                <label for="password_confirmation" class="mb-1 block text-xs font-medium text-slate-600">Konfirmasi Password</label>
+                <input id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" required class="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+            </div>
+        </div>
+    @endif
 
     <div class="grid gap-4 sm:grid-cols-2">
         <div>

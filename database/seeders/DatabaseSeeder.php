@@ -13,7 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         User::updateOrCreate(
             ['email' => 'admin@pcv.com'],
-            ['name' => 'Admin PCV', 'password' => Hash::make('password123')],
+            ['name' => 'Admin PCV', 'password' => Hash::make('password123'), 'role' => 'admin'],
         );
 
         $divisis = [

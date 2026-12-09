@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Anggota;
+use App\Models\User;
 use App\Models\Divisi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,18 +11,19 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
-class AnggotaController extends Controller
+class UserController extends Controller
 {
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q'));
         $divisiId = $request->integer('divisi');
 
-        $anggotas = Anggota::query()
+        $anggotas = User::query()
+            ->whereNotNull('nomor_anggota')
             ->with('divisi')
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($query) use ($q) {
-                    $query->where('nama_lengkap', 'like', "%{$q}%")
+                    $query->where('name', 'like', "%{$q}%")
                         ->orWhere('nomor_anggota', 'like', "%{$q}%");
                 });
             })
@@ -50,15 +51,16 @@ class AnggotaController extends Controller
         $validated = $this->validated($request);
         $validated['foto_wajah'] = $request->file('foto_wajah')->store('wajah', 'public');
 
-        Anggota::create($validated);
+        User::create($validated);
 
         return redirect()
             ->route('anggota.index')
             ->with('success', 'Anggota berhasil ditambahkan.');
     }
 
-    public function show(Anggota $anggota): View
+    public function show(User $anggota): View
     {
+        abort_unless($anggota->nomor_anggota, 404);
         $anggota->load('divisi');
 
         return view('anggota.show', [
@@ -67,16 +69,19 @@ class AnggotaController extends Controller
         ]);
     }
 
-    public function edit(Anggota $anggota): View
+    public function edit(User $anggota): View
     {
+        abort_unless($anggota->nomor_anggota, 404);
+
         return view('anggota.edit', [
             'anggota' => $anggota,
             'divisis' => Divisi::orderBy('nama_divisi')->get(),
         ]);
     }
 
-    public function update(Request $request, Anggota $anggota): RedirectResponse
+    public function update(Request $request, User $anggota): RedirectResponse
     {
+        abort_unless($anggota->nomor_anggota, 404);
         $validated = $this->validated($request, $anggota);
         $oldPhoto = $anggota->foto_wajah;
 
@@ -95,8 +100,9 @@ class AnggotaController extends Controller
             ->with('success', 'Anggota berhasil diperbarui.');
     }
 
-    public function destroy(Anggota $anggota): RedirectResponse
+    public function destroy(User $anggota): RedirectResponse
     {
+        abort_unless($anggota->nomor_anggota, 404);
         $anggota->delete();
         Storage::disk('public')->delete($anggota->foto_wajah);
 
@@ -105,11 +111,15 @@ class AnggotaController extends Controller
             ->with('success', 'Anggota berhasil dihapus.');
     }
 
-    private function validated(Request $request, ?Anggota $anggota = null): array
+    private function validated(Request $request, ?User $anggota = null): array
     {
-        return $request->validate([
+        if (! $request->filled('name') && $request->has('nama_lengkap')) {
+            $request->merge(['name' => $request->input('nama_lengkap')]);
+        }
+
+        $rules = [
             'divisi_id' => ['required', 'integer', 'exists:divisis,id'],
-            'nama_lengkap' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
             'no_wa' => ['required', 'string', 'max:20'],
             'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
@@ -119,11 +129,29 @@ class AnggotaController extends Controller
                 'mimes:jpg,jpeg,png',
                 'max:2048',
             ],
-        ], [
+        ];
+
+        if (! $anggota) {
+            $rules += [
+                'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+                'role' => ['required', Rule::in(['admin', 'anggota'])],
+            ];
+        }
+
+        return $request->validate($rules, [
             'divisi_id.required' => 'Divisi wajib dipilih.',
             'divisi_id.exists' => 'Divisi tidak valid.',
-            'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
-            'nama_lengkap.max' => 'Nama lengkap maksimal 255 karakter.',
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.max' => 'Nama lengkap maksimal 255 karakter.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah digunakan.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'role.required' => 'Hak akses wajib dipilih.',
+            'role.in' => 'Hak akses tidak valid.',
             'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
             'jenis_kelamin.in' => 'Jenis kelamin tidak valid.',
             'no_wa.required' => 'Nomor WA wajib diisi.',

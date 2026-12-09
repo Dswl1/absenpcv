@@ -319,7 +319,7 @@
                     <tr>
                         <td class="center">{{ $loop->iteration }}</td>
                         <td>{{ $item->nama_divisi }}</td>
-                        <td class="center">{{ $item->anggotas_count }}</td>
+                        <td class="center">{{ $item->users_count }}</td>
                     </tr>
                 @empty
                     <tr>

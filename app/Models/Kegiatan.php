@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 class Kegiatan extends Model
@@ -18,6 +19,7 @@ class Kegiatan extends Model
         'batas_terlambat',
         'jam_tutup_absen',
         'status_sesi',
+        'user_id',
     ];
 
     protected $casts = [
@@ -36,6 +38,11 @@ class Kegiatan extends Model
             // shortcut: urut dari kode terakhir per tahun; unique index menjaga bentrok saat simpan bersamaan.
             $kegiatan->kode_kegiatan = sprintf('KGT-%s-%03d', $tahun, ((int) $terakhir) + 1);
         });
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function isAbsenTerbuka(): bool

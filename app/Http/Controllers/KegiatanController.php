@@ -12,7 +12,7 @@ class KegiatanController extends Controller
     public function index(): View
     {
         return view('kegiatan.index', [
-            'kegiatans' => Kegiatan::orderByDesc('tanggal')->orderByDesc('jam_buka_absen')->get(),
+            'kegiatans' => Kegiatan::with('creator')->orderByDesc('tanggal')->orderByDesc('jam_buka_absen')->get(),
         ]);
     }
 
@@ -23,7 +23,9 @@ class KegiatanController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Kegiatan::create($this->validated($request));
+        $kegiatan = new Kegiatan($this->validated($request));
+        $kegiatan->creator()->associate($request->user());
+        $kegiatan->save();
 
         return redirect()
             ->route('kegiatan.index')

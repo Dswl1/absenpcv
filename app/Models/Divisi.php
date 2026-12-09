@@ -15,8 +15,8 @@ class Divisi extends Model
         'nama_divisi',
     ];
 
-    public function anggotas(): HasMany
+    public function users(): HasMany
     {
-        return $this->hasMany(Anggota::class);
+        return $this->hasMany(User::class);
     }
 }

@@ -47,6 +47,10 @@ class AnggotaTest extends TestCase
             'nama_lengkap' => 'Anggota Baru',
             'jenis_kelamin' => 'P',
             'no_wa' => '081200000001',
+            'email' => 'anggota-baru@example.test',
+            'password' => 'password-kuat',
+            'password_confirmation' => 'password-kuat',
+            'role' => 'anggota',
             'status' => 'aktif',
         ], $atribut);
     }
@@ -88,6 +92,9 @@ class AnggotaTest extends TestCase
             ->assertSee('Tambah Anggota')
             ->assertDontSee('name="nomor_anggota"', false)
             ->assertSee('Foto Wajah')
+            ->assertSee('Email Login')
+            ->assertSee('Hak Akses')
+            ->assertSee('password_confirmation')
             ->assertSee('Fotografi');
     }
 
@@ -103,7 +110,7 @@ class AnggotaTest extends TestCase
             ->assertRedirect(route('anggota.index'))
             ->assertSessionHas('success', 'Anggota berhasil ditambahkan.');
 
-        $anggota = Anggota::firstOrFail();
+        $anggota = Anggota::whereNotNull('nomor_anggota')->firstOrFail();
 
         $this->assertSame('Anggota Baru', $anggota->nama_lengkap);
         $this->assertSame('PCV-' . now('Asia/Jakarta')->format('Y') . '-001', $anggota->nomor_anggota);
@@ -125,7 +132,7 @@ class AnggotaTest extends TestCase
                 'foto_wajah' => 'Foto wajah wajib diunggah.',
             ]);
 
-        $this->assertDatabaseCount('anggotas', 0);
+        $this->assertDatabaseMissing('users', ['email' => 'anggota-baru@example.test']);
     }
 
     public function test_nomor_anggota_is_generated_and_ignores_manual_input(): void

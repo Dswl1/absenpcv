@@ -45,7 +45,7 @@ class DashboardTest extends TestCase
             ->assertViewHas('anggotaTerbaru', function ($latest) use ($members) {
                 return $latest->count() === 5
                     && $latest->first()->is($members->last())
-                    && ! $latest->contains(fn (Anggota $anggota) => $anggota->is($members->first()));
+                    && ! $latest->contains(fn (User $anggota) => $anggota->is($members->first()));
             });
     }
 }

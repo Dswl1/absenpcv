@@ -18,6 +18,7 @@ return new class extends Migration
             $table->time('batas_terlambat');
             $table->time('jam_tutup_absen');
             $table->enum('status_sesi', ['draft', 'dibuka', 'ditutup'])->default('draft');
+            $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
             $table->timestamps();
         });
     }

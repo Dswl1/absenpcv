@@ -45,6 +45,7 @@
                                             <span class="px-1 text-slate-300">|</span>
                                             {{ $kegiatan->lokasi }}
                                         </p>
+                                        <p class="mt-0.5 text-[11px] text-slate-500">Admin pembuat: {{ $kegiatan->creator?->name ?? 'Tidak tercatat' }}</p>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-2">
                                         <p class="font-medium text-slate-700">{{ $kegiatan->tanggal->locale('id')->translatedFormat('d M Y') }}</p>
@@ -66,7 +67,7 @@
                                     </td>
                                     <td class="px-4 py-2">
                                         <div class="flex flex-wrap items-center justify-end gap-1">
-                                            <form method="POST" action="{{ route('kegiatan.status', $kegiatan) }}">
+                                            <form method="POST" action="{{ route('kegiatan.status', $kegiatan) }}" data-confirm-toggle data-confirm-title="{{ $kegiatan->status_sesi === 'dibuka' ? 'Tutup sesi absensi?' : 'Buka sesi absensi?' }}" data-confirm-text="{{ $kegiatan->status_sesi === 'dibuka' ? 'Sesi absensi untuk ' . $kegiatan->nama_kegiatan . ' akan ditutup.' : 'Sesi absensi untuk ' . $kegiatan->nama_kegiatan . ' akan dibuka.' }}" data-confirm-button="{{ $kegiatan->status_sesi === 'dibuka' ? 'Tutup Sesi' : 'Buka Sesi' }}">
                                                 @csrf
                                                 @method('PATCH')
                                                 <button type="submit" class="inline-flex min-h-[36px] items-center rounded-md px-2 text-xs font-medium transition {{ $kegiatan->status_sesi === 'dibuka' ? 'text-rose-600 hover:bg-rose-50' : 'text-emerald-700 hover:bg-emerald-50' }}">
